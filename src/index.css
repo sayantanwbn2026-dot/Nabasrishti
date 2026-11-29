@@ -4116,6 +4116,18 @@ p {
   font-size: var(--display-sm);
 }
 
+/* A post's paragraphs run to the same edge as its pictures.
+   The 64ch measure is right for a column floating in white space, but
+   here it left the text stopping about a hundred pixels short of every
+   image below it, so the page had two different right-hand edges and the
+   shorter one looked like a mistake. The column is the measure now: the
+   rail below keeps that column from getting too wide to read on a large
+   screen, and the images set the line everything shares. */
+.article-detail .project-detail__block-text,
+.article-detail .project-detail__narrative {
+  max-width: none;
+}
+
 /* --- A post, on a screen wide enough for two columns -------------------
    The body is capped at a readable measure, which on a 1180px page left
    575px of nothing down the right-hand side while the post itself ran to
@@ -4125,9 +4137,10 @@ p {
    there as it scrolls, which uses the space and takes their height out of
    the page at the same time.
 
-   The rail only appears where there is room for it. Below this the post
-   stacks as it always did. */
-@media (min-width: 1080px) {
+   The rail appears as soon as there is room for it. Below that the post
+   stacks, and the paragraphs still run the full width of the page rather
+   than stopping short of the pictures. */
+@media (min-width: 1000px) {
   .article-detail {
     display: grid;
     grid-template-columns: minmax(230px, 290px) minmax(0, 1fr);
@@ -4155,14 +4168,6 @@ p {
        measure cap goes: the rail is the measure now. */
     max-width: none;
     font-size: var(--display-xs);
-  }
-
-  /* A little wider than the 64ch default, since the column is no longer
-     competing with empty space — still inside the range where a line is
-     comfortable to track back from. */
-  .article-detail .project-detail__block-text,
-  .article-detail .project-detail__narrative {
-    max-width: 74ch;
   }
 
   .article-detail .project-detail__body {
