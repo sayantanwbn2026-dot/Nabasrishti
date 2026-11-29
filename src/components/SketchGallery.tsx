@@ -6,9 +6,15 @@ import type { Sketch } from "@/lib/content";
 /**
  * One sketch in the strip.
  *
- * A card with other views to show is a button; one without stays a plain
- * figure. Making every card clickable would promise a gallery behind the
- * ones that have none, and an empty dialog is worse than no dialog.
+ * Every card opens. The first rule here was that only a card with extra
+ * views became a button, to avoid promising a gallery that was not there
+ * — but the strip crops each sketch to 4:3 and shows it small, so even
+ * on its own the drawing is worth opening at full size. Gating it meant
+ * the whole feature looked broken until someone had filled in the
+ * images, which is the wrong way round.
+ *
+ * The count badge is still conditional: it appears only when there is
+ * genuinely more than the one picture to see.
  */
 function Card({
   item,
@@ -45,7 +51,7 @@ function Card({
 
   /* The duplicate half of the strip is hidden from assistive tech, so it
      must not offer a second set of buttons to tab through either. */
-  if (repeat || views === 0) return figure;
+  if (repeat) return figure;
 
   return (
     <button
@@ -56,12 +62,18 @@ function Card({
       onFocus={() => onPause(true)}
       onBlur={() => onPause(false)}
       onClick={() => onOpen(item)}
-      aria-label={`${item.title}: see ${views + 1} views`}
+      aria-label={
+        views > 0
+          ? `${item.title}: see ${views + 1} views`
+          : `${item.title}: see it full size`
+      }
     >
       {figure}
-      <span className="sketches__more" aria-hidden="true">
-        {views + 1} views
-      </span>
+      {views > 0 ? (
+        <span className="sketches__more" aria-hidden="true">
+          {views + 1} views
+        </span>
+      ) : null}
     </button>
   );
 }
