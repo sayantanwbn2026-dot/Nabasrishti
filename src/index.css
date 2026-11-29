@@ -4116,6 +4116,18 @@ p {
   font-size: var(--display-sm);
 }
 
+/* A post has no second column, so it must not be laid out as if it had.
+   project-detail__body is a 1.6fr / 0.7fr grid because a project page
+   puts its scope list in that second track. An article never fills it:
+   ArticleModal puts the excerpt in the first column and nothing in the
+   second, so the opening paragraph was squeezed into 525px of an 809px
+   page and 230px sat empty beside it — which is what kept the text short
+   of the rule below even after the measure cap came off. Whatever
+   layout the post is set to, its body is one column. */
+.article-detail .project-detail__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* A post's paragraphs run to the same edge as its pictures.
    The 64ch measure is right for a column floating in white space, but
    here it left the text stopping about a hundred pixels short of every
