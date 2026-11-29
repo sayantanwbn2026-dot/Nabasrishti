@@ -654,3 +654,96 @@ export function FocalPointField({
     </div>
   );
 }
+
+/**
+ * An ordered set of pictures, with nothing to say about each one.
+ *
+ * StringList would technically hold these — they are only URLs — but a
+ * column of text boxes is no way to arrange photographs: you cannot tell
+ * which is which, and there is nowhere to upload from. This shows each
+ * one, in order, with the controls where the picture is.
+ */
+export function ImageList({
+  label,
+  hint,
+  value,
+  onChange,
+  addLabel = "Add image",
+}: {
+  label: string;
+  hint?: string;
+  value: string[];
+  onChange: (next: string[]) => void;
+  addLabel?: string;
+}) {
+  const items = Array.isArray(value) ? value : [];
+
+  const move = (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  return (
+    <div className="af">
+      <span className="af__label">{label}</span>
+      {hint ? <span className="af__hint">{hint}</span> : null}
+
+      <div className="aimages">
+        {items.map((url, index) => (
+          <div className="aimages__row" key={`${url}-${index}`}>
+            <div className="aimages__thumb">
+              {url ? <img src={url} alt="" /> : null}
+            </div>
+            <div className="aimages__controls">
+              <span className="aimages__n">{index + 1}</span>
+              <button
+                type="button"
+                className="abtn abtn--ghost"
+                onClick={() => move(index, -1)}
+                disabled={index === 0}
+                aria-label={`Move image ${index + 1} earlier`}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                className="abtn abtn--ghost"
+                onClick={() => move(index, 1)}
+                disabled={index === items.length - 1}
+                aria-label={`Move image ${index + 1} later`}
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                className="abtn abtn--ghost"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+                aria-label={`Remove image ${index + 1}`}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* A single empty slot does the adding: pick a picture and it joins
+          the list, leaving a fresh slot behind. */}
+      <ImageField
+        label=""
+        value=""
+        onChange={(url) => {
+          if (url) onChange([...items, url]);
+        }}
+      />
+      <span className="af__hint">
+        {items.length === 0
+          ? `No images yet. Use the box above to ${addLabel.toLowerCase()}.`
+          : `${items.length} image${items.length === 1 ? "" : "s"} in the gallery.`}
+      </span>
+    </div>
+  );
+}

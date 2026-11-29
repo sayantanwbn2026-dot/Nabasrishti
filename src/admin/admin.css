@@ -1026,3 +1026,63 @@
 .afocal__unit {
   color: var(--ink-tertiary);
 }
+
+/* --- Image list ---------------------------------------------------------
+   An ordered set of pictures. Each row is a thumbnail with its position
+   and its controls beside it, small enough that six of them can be seen
+   and judged as a set without scrolling. */
+
+.aimages {
+  display: grid;
+  gap: 8px;
+}
+
+.aimages__row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border: 1px solid var(--rule-light);
+  background: #fff;
+}
+
+.aimages__thumb {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #f1efea;
+  place-items: center;
+}
+
+.aimages__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aimages__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The position, so "move this one up" is about something nameable rather
+   than about the picture the editor is squinting at. */
+.aimages__n {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f1efea;
+  color: var(--ink-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  place-items: center;
+}
+
+.aimages__controls .abtn[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

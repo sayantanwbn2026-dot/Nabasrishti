@@ -3,6 +3,69 @@ import { Reveal } from "./motion";
 import { useReducedMotion } from "framer-motion";
 import type { Sketch } from "@/lib/content";
 
+/**
+ * One sketch in the strip.
+ *
+ * A card with other views to show is a button; one without stays a plain
+ * figure. Making every card clickable would promise a gallery behind the
+ * ones that have none, and an empty dialog is worse than no dialog.
+ */
+function Card({
+  item,
+  repeat,
+  onOpen,
+  onPause,
+}: {
+  item: Sketch;
+  repeat: boolean;
+  onOpen: (sketch: Sketch) => void;
+  onPause: (paused: boolean) => void;
+}) {
+  const views = (item.gallery ?? []).filter(Boolean).length;
+
+  const figure = (
+    <figure>
+      <img
+        src={item.image_url}
+        alt={repeat ? "" : item.image_alt || item.title}
+        /* All lazy: this band sits about 12,500px down, so nothing here
+           is ever the first thing painted. */
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+      />
+      {item.title || item.caption ? (
+        <figcaption>
+          {item.title ? <strong>{item.title}</strong> : null}
+          {item.caption ? <span>{item.caption}</span> : null}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+
+  /* The duplicate half of the strip is hidden from assistive tech, so it
+     must not offer a second set of buttons to tab through either. */
+  if (repeat || views === 0) return figure;
+
+  return (
+    <button
+      type="button"
+      className="sketches__open"
+      /* The strip drifts; it has to hold still while a card has focus,
+         or the keyboard target moves out from under the visitor. */
+      onFocus={() => onPause(true)}
+      onBlur={() => onPause(false)}
+      onClick={() => onOpen(item)}
+      aria-label={`${item.title}: see ${views + 1} views`}
+    >
+      {figure}
+      <span className="sketches__more" aria-hidden="true">
+        {views + 1} views
+      </span>
+    </button>
+  );
+}
+
 /** Pixels per second the strip drifts when left alone. */
 const SPEED = 26;
 
@@ -19,10 +82,13 @@ export function SketchGallery({
   items,
   label,
   heading,
+  onOpen,
 }: {
   items: Sketch[];
   label: string;
   heading: string;
+  /** Opens the room's other views. */
+  onOpen: (sketch: Sketch) => void;
 }) {
   const trackRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotion();
@@ -106,23 +172,12 @@ export function SketchGallery({
                 key={`${item.id}-${index}`}
                 aria-hidden={repeat ? true : undefined}
               >
-                <figure>
-                  <img
-                    src={item.image_url}
-                    alt={repeat ? "" : item.image_alt || item.title}
-                    /* All lazy: this band sits about 12,500px down, so
-                       nothing here is ever the first thing painted. */
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
-                  {item.title || item.caption ? (
-                    <figcaption>
-                      {item.title ? <strong>{item.title}</strong> : null}
-                      {item.caption ? <span>{item.caption}</span> : null}
-                    </figcaption>
-                  ) : null}
-                </figure>
+                <Card
+                  item={item}
+                  repeat={repeat}
+                  onOpen={onOpen}
+                  onPause={setPaused}
+                />
               </li>
             );
           })}

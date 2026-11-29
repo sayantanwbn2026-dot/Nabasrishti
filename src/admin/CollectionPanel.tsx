@@ -7,13 +7,20 @@ import {
   useSaveRow,
   type TableName,
 } from "./api";
-import { ImageField, StringList, TextArea, TextField, Toggle } from "./Fields";
+import {
+  ImageField,
+  ImageList,
+  StringList,
+  TextArea,
+  TextField,
+  Toggle,
+} from "./Fields";
 import { confirmDiscard, useSaveShortcut, useUnsavedGuard } from "./unsaved";
 
 type FieldSpec = {
   key: string;
   label: string;
-  type: "text" | "textarea" | "image" | "list";
+  type: "text" | "textarea" | "image" | "list" | "images";
   hint?: string;
   rows?: number;
   /** For list fields: the wording on the add button. */
@@ -176,6 +183,25 @@ export function CollectionPanel({ spec }: { spec: CollectionSpec }) {
                           />
                         );
                       }
+                      if (field.type === "images") {
+                        /* A jsonb array of URLs: an ordered set of
+                           pictures with nothing written about each. */
+                        const urls = Array.isArray(draft[field.key])
+                          ? (draft[field.key] as string[])
+                          : [];
+                        return (
+                          <ImageList
+                            key={field.key}
+                            label={field.label}
+                            hint={field.hint}
+                            addLabel={field.addLabel ?? "add one"}
+                            value={urls}
+                            onChange={(next) =>
+                              setDraft({ ...draft, [field.key]: next })
+                            }
+                          />
+                        );
+                      }
                       if (field.type === "image") {
                         return (
                           <ImageField
@@ -295,7 +321,13 @@ export const COLLECTIONS: Record<string, CollectionSpec> = {
       "The gallery that drifts sideways under the journal. Drawn at 4:3 — anything else is cropped to fit.",
     titleKey: "title",
     addLabel: "Add a sketch",
-    blank: { title: "New sketch", caption: "", image_url: "", image_alt: "" },
+    blank: {
+      title: "New sketch",
+      caption: "",
+      image_url: "",
+      image_alt: "",
+      gallery: [],
+    },
     fields: [
       { key: "title", label: "Name", type: "text" },
       {
@@ -311,6 +343,13 @@ export const COLLECTIONS: Record<string, CollectionSpec> = {
         hint: "4:3 works best. Taller or wider images are cropped to it.",
       },
       { key: "image_alt", label: "Image description", type: "text" },
+      {
+        key: "gallery",
+        label: "More views of this room",
+        type: "images",
+        addLabel: "add one",
+        hint: "Add 5 or 6 and the card becomes clickable, opening a gallery of just these pictures — no text. Leave it empty and the card stays as it is.",
+      },
     ],
   },
   transformations: {

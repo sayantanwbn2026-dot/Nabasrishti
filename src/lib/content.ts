@@ -194,6 +194,10 @@ export type Sketch = {
   caption: string;
   image_url: string;
   image_alt: string;
+  /** The other views of this room, shown when the card is opened. The
+      card image is the cover and is not repeated here. Empty means the
+      card is not a door to anything and stays unclickable. */
+  gallery: string[];
   position: number;
   is_published: boolean;
 };

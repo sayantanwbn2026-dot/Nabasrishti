@@ -4116,6 +4116,60 @@ p {
   font-size: var(--display-sm);
 }
 
+/* --- A post, on a screen wide enough for two columns -------------------
+   The body is capped at a readable measure, which on a 1180px page left
+   575px of nothing down the right-hand side while the post itself ran to
+   nearly 2000px of scrolling. The measure is not the problem — long lines
+   are genuinely harder to read — so the width goes to the furniture
+   instead: the title and byline move into a rail beside the text and stay
+   there as it scrolls, which uses the space and takes their height out of
+   the page at the same time.
+
+   The rail only appears where there is room for it. Below this the post
+   stacks as it always did. */
+@media (min-width: 1080px) {
+  .article-detail {
+    display: grid;
+    grid-template-columns: minmax(230px, 290px) minmax(0, 1fr);
+    gap: var(--space-xl) var(--space-3xl);
+    align-items: start;
+  }
+
+  .article-detail > .project-detail__head {
+    /* Spanning every row is what gives the sticky box something to be
+       sticky within; sized to one row it would scroll away with the
+       first paragraph. */
+    grid-row: 1 / -1;
+    grid-column: 1;
+    position: sticky;
+    top: var(--space-2xl);
+    margin-bottom: 0;
+  }
+
+  .article-detail > :not(.project-detail__head) {
+    grid-column: 2;
+  }
+
+  .article-detail .project-detail__head h2 {
+    /* In a 290px rail the sentence has to come down a step, and the
+       measure cap goes: the rail is the measure now. */
+    max-width: none;
+    font-size: var(--display-xs);
+  }
+
+  /* A little wider than the 64ch default, since the column is no longer
+     competing with empty space — still inside the range where a line is
+     comfortable to track back from. */
+  .article-detail .project-detail__block-text,
+  .article-detail .project-detail__narrative {
+    max-width: 74ch;
+  }
+
+  .article-detail .project-detail__body {
+    padding-bottom: var(--space-lg);
+  }
+}
+
 /* =====================================================================
    Phone refinements
    Measured against a 390x844 viewport: micro-type was 11px, footer links
@@ -4496,5 +4550,117 @@ p {
 
   .contact-details__cta {
     width: 100%;
+  }
+}
+
+/* --- Sketch gallery page -----------------------------------------------
+   Opened from a card in the drifting strip. Pictures only: the same dark
+   full-screen page a project uses, with the narrative taken out. */
+
+.sketch-detail__head {
+  margin-bottom: var(--space-2xl);
+}
+
+.sketch-detail__caption {
+  max-width: var(--measure);
+  margin: var(--space-sm) 0 0;
+  color: var(--muted-light);
+  font-size: var(--text-base);
+  line-height: var(--lh-body);
+}
+
+/* Two to a row, which is what a 4:3 drawing wants at this width. The
+   first is given both columns: the visitor clicked that picture and
+   should land on it full size rather than hunt for it among its own
+   alternates. */
+.sketch-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xl);
+}
+
+.sketch-detail__frame {
+  margin: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sketch-detail__frame:first-child {
+  grid-column: 1 / -1;
+}
+
+.sketch-detail__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .sketch-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+}
+
+/* --- A sketch card that opens ------------------------------------------
+   Only the cards with more views become buttons, so the affordance has to
+   appear on those and stay off the rest. */
+
+.sketches__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sketches__open figure img {
+  transition:
+    transform 600ms cubic-bezier(0.2, 0.65, 0.3, 1),
+    opacity 300ms ease;
+}
+
+.sketches__open:hover figure img,
+.sketches__open:focus-visible figure img {
+  transform: scale(1.03);
+}
+
+/* The count sits over the picture rather than under the caption: it
+   belongs to the image, and the caption area is already carrying the
+   room's name. */
+.sketches__more {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  padding: 5px 10px;
+  background: rgba(20, 20, 19, 0.72);
+  color: #f5f4f0;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+.sketches__open {
+  position: relative;
+}
+
+.sketches__open:hover .sketches__more,
+.sketches__open:focus-visible .sketches__more {
+  opacity: 1;
+}
+
+/* A pointer can hover to discover the count; a touch screen cannot, so
+   there it is simply always there. */
+@media (hover: none) {
+  .sketches__more {
+    opacity: 1;
   }
 }

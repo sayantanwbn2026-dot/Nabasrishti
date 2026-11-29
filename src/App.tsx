@@ -38,6 +38,7 @@ import {
   type Article as CmsArticle,
   type CmsProject,
   type SiteSettings,
+  type Sketch,
   type SocialLink,
   type FooterLink as FooterLinkRow,
   fallbackHomeSections,
@@ -54,6 +55,7 @@ const AdminApp = lazy(() =>
 import { ProjectModal } from "@/components/ProjectModal";
 import { TransformationsCarousel } from "@/components/TransformationsCarousel";
 import { SketchGallery } from "@/components/SketchGallery";
+import { SketchModal } from "@/components/SketchModal";
 import { PricingSection } from "@/components/PricingSection";
 import { ArticleModal } from "@/components/ArticleModal";
 import { Preloader, SocialLinks, WhatsAppFab } from "@/components/SiteChrome";
@@ -861,6 +863,7 @@ function HomePage() {
 
   const [activeProject, setActiveProject] = useState<CmsProject | null>(null);
   const [activeArticle, setActiveArticle] = useState<CmsArticle | null>(null);
+  const [activeSketch, setActiveSketch] = useState<Sketch | null>(null);
 
   /* The enquiry prompt counts from here, not from mount: the visitor has
      not landed on anything until the curtain lifts. */
@@ -870,7 +873,7 @@ function HomePage() {
   // dialogs would be the worst version of this pattern.
   const [enquiryOpen, setEnquiryOpen] = useDelayedEnquiry(
     settings.enquiry_delay_ms || ENQUIRY_DELAY_MS,
-    activeProject !== null || activeArticle !== null,
+    activeProject !== null || activeArticle !== null || activeSketch !== null,
     introDone,
   );
 
@@ -1257,6 +1260,7 @@ function HomePage() {
                 items={cmsSketches}
                 label={settings.sketches_label}
                 heading={settings.sketches_heading}
+                onOpen={setActiveSketch}
               />
             </section>
           ) : null}
@@ -1345,6 +1349,7 @@ function HomePage() {
           openEnquiry(`Journal — ${article.title}`);
         }}
       />
+      <SketchModal sketch={activeSketch} onClose={() => setActiveSketch(null)} />
       <EnquiryModal
         open={enquiryOpen}
         onClose={() => setEnquiryOpen(false)}
