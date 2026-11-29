@@ -7,6 +7,7 @@ import { ArticlesPanel } from "./ArticlesPanel";
 import { EnquiriesPanel } from "./EnquiriesPanel";
 import { COLLECTIONS, CollectionPanel } from "./CollectionPanel";
 import { SectionsPanel } from "./SectionsPanel";
+import { ImagesPanel } from "./ImagesPanel";
 import { confirmDiscard } from "./unsaved";
 import { PanelBoundary } from "./PanelBoundary";
 import { useNoIndex, usePageMeta } from "@/lib/usePageMeta";
@@ -16,6 +17,7 @@ const SECTIONS = [
   { id: "enquiries", label: "Enquiries" },
   { id: "site", label: "Site content" },
   { id: "sections", label: "Page sections" },
+  { id: "images", label: "Images" },
   { id: "projects", label: "Projects" },
   { id: "articles", label: "Journal" },
   { id: "transformations", label: "Transformations" },
@@ -209,6 +211,7 @@ export function AdminApp() {
           {section === "enquiries" ? <EnquiriesPanel /> : null}
           {section === "site" ? <SettingsPanel /> : null}
           {section === "sections" ? <SectionsPanel /> : null}
+          {section === "images" ? <ImagesPanel /> : null}
           {section === "projects" ? <ProjectsPanel /> : null}
           {section === "articles" ? <ArticlesPanel /> : null}
           {COLLECTIONS[section] ? (

@@ -1086,3 +1086,61 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+/* What the compressor did to an upload. Quiet, and only ever present
+   straight after a file is chosen. */
+.af__note {
+  margin: 4px 0 0;
+  color: var(--ink-tertiary);
+  font-size: 12px;
+}
+
+/* --- Image optimiser ---------------------------------------------------- */
+
+.aimg-opt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.aimg-opt__saved {
+  margin: 0;
+  color: var(--ink-tertiary);
+  font-size: 13px;
+}
+
+.aimg-opt__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.aimg-opt__list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #fff;
+  border: 1px solid var(--rule-light);
+}
+
+.aimg-opt__name {
+  overflow: hidden;
+  max-width: 60%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aimg-opt__size {
+  color: var(--ink-tertiary);
+}
+
+.aimg-opt__failed .aimg-opt__size {
+  color: #a3362b;
+}

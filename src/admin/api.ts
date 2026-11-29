@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { compressImage } from "./compressImage";
 
 /** Every table the CMS can edit, and the order rows are listed in. */
 export const TABLES = {
@@ -259,14 +260,26 @@ export function useDuplicatePage(
 }
 
 /** Uploads to the `media` bucket and records it in the media table. */
-export async function uploadImage(file: File): Promise<string> {
+export async function uploadImage(
+  file: File,
+  /** Told what the compressor did, so the editor sees it rather than
+      wondering why the filename changed. */
+  onProgress?: (note: string) => void,
+): Promise<string> {
   const db = client();
-  const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
+
+  /* Shrunk here, in the browser, because the storage plan cannot resize
+     on request. Without this a phone photograph goes up at two or three
+     megabytes and every visitor pays for it on every visit. */
+  const { file: upload, note } = await compressImage(file);
+  if (note) onProgress?.(note);
+
+  const safeName = upload.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
   const path = `${Date.now()}-${safeName}`;
 
   const { error: uploadError } = await db.storage
     .from("media")
-    .upload(path, file, { cacheControl: "31536000", upsert: false });
+    .upload(path, upload, { cacheControl: "31536000", upsert: false });
   if (uploadError) {
     const { data } = await db.auth.getUser();
     throw describeWriteError(uploadError, data.user?.email);

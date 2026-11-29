@@ -248,13 +248,18 @@ export function ImageField({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [browsing, setBrowsing] = useState(false);
+  /* What the compressor did to the file. Shown because a picture that
+     silently changes name and format is unnerving, and because seeing
+     "2.4MB to 180KB" is the only feedback that the saving happened. */
+  const [note, setNote] = useState<string | null>(null);
 
   const pick = async (file?: File) => {
     if (!file) return;
     setBusy(true);
     setError(null);
+    setNote(null);
     try {
-      onChange(await uploadImage(file));
+      onChange(await uploadImage(file, setNote));
     } catch (uploadError) {
       setError(
         uploadError instanceof Error ? uploadError.message : "Upload failed.",
@@ -310,6 +315,7 @@ export function ImageField({
             ) : null}
           </div>
           {error ? <p className="af__error">{error}</p> : null}
+          {!error && note ? <p className="af__note">{note}</p> : null}
         </div>
       </div>
       {browsing ? (
