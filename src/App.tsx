@@ -578,14 +578,20 @@ function TestimonialsSection({
         <Reveal className="testimonial-layout" delay={0.08} aria-live="polite">
           <div className="testimonial-copy">
             <div className="testimonial-author">
-              <img
-                src={testimonial.portrait}
-                alt=""
-                width="64"
-                height="64"
-                loading="lazy"
-                decoding="async"
-              />
+              {/* A testimonial with no portrait rendered <img src="">,
+                  which browsers resolve against the current page and
+                  fetch the whole document again for. No portrait means
+                  no image. */}
+              {testimonial.portrait ? (
+                <img
+                  src={testimonial.portrait}
+                  alt=""
+                  width="64"
+                  height="64"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : null}
               <h3>{testimonial.name}</h3>
             </div>
             <p className="testimonial-quote">&ldquo;{testimonial.quote}&rdquo;</p>
