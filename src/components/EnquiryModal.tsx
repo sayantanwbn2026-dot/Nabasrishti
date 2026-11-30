@@ -4,6 +4,7 @@ import { Modal } from "./Modal";
 import {
   submitEnquiry,
   validateEnquiry,
+  type AskedFields,
   type Enquiry,
   type FieldErrors,
 } from "@/lib/enquiry";
@@ -20,8 +21,6 @@ const EMPTY: Enquiry = {
 /** Ads conversion is configured against this URL. */
 const THANK_YOU_PATH = "/thank-you";
 
-const STUDIO_PHONE = "+91 90000 00000";
-const STUDIO_PHONE_HREF = "tel:+919000000000";
 
 type EnquiryModalProps = {
   open: boolean;
@@ -37,6 +36,21 @@ export function EnquiryModal({ open, onClose, context }: EnquiryModalProps) {
      was not reading them, so a service added in the CMS never appeared
      in the form it was added for. */
   const { data: settings } = useSiteSettings();
+
+  /* Which removable fields the studio is asking for. Both default to on,
+     so a settings row that predates them, or a failed fetch, still shows
+     the full form rather than quietly dropping questions. */
+  const asked: AskedFields = {
+    city: settings?.enquiry_ask_city ?? true,
+    comments: settings?.enquiry_ask_comments ?? true,
+  };
+
+  /* Shown when sending fails, so it has to be a number that answers. */
+  const studioPhone = settings?.phone || "";
+  const studioPhoneHref = settings?.phone_digits
+    ? `tel:+${settings.phone_digits.replace(/[^\d]/g, "")}`
+    : undefined;
+
   const [values, setValues] = useState<Enquiry>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
   /* Errors surface only after a submit attempt, so the form never scolds
@@ -59,20 +73,27 @@ export function EnquiryModal({ open, onClose, context }: EnquiryModalProps) {
     const next = { ...values, [field]: value };
     setValues(next);
     // Once errors are visible, correcting a field clears its message live.
-    if (submitted) setErrors(validateEnquiry(next));
+    if (submitted) setErrors(validateEnquiry(next, asked));
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    const found = validateEnquiry(values);
+    const found = validateEnquiry(values, asked);
     setErrors(found);
     if (Object.keys(found).length > 0) {
       const firstField = Object.keys(found)[0];
       document.querySelector<HTMLElement>(`[data-field="${firstField}"]`)?.focus();
       return;
     }
-    mutation.mutate({ ...values, context });
+    /* A hidden box can still hold what someone typed before the studio
+       turned it off, so what is not asked is not sent. */
+    mutation.mutate({
+      ...values,
+      city: asked.city ? values.city : "",
+      comments: asked.comments ? values.comments : "",
+      context,
+    });
   };
 
   const handleClose = () => {
@@ -96,8 +117,13 @@ export function EnquiryModal({ open, onClose, context }: EnquiryModalProps) {
           <p className="section-label">Enquiry received</p>
           <h2 id={headingId}>Thank you — we have your details.</h2>
           <p className="enquiry__lede">
-            Someone from the studio will call you within one working day. If it is
-            urgent, reach us on <a href={STUDIO_PHONE_HREF}>{STUDIO_PHONE}</a>.
+            Someone from the studio will call you within one working day.
+            {studioPhone ? (
+              <>
+                {" "}If it is urgent, reach us on{" "}
+                <a href={studioPhoneHref}>{studioPhone}</a>.
+              </>
+            ) : null}
           </p>
           <button type="button" className="button button-dark" onClick={handleClose}>
             Close
@@ -180,35 +206,37 @@ export function EnquiryModal({ open, onClose, context }: EnquiryModalProps) {
                 thing the visitor met was a list to dismiss rather than a
                 box to fill. Studio work is local enough that the name is
                 quicker to type than to find. */}
-            <div className="field">
-              <label className="field__label" htmlFor="enquiry-city">
-                City or area{" "}
-                <span className="field__required" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="enquiry-city"
-                data-field="city"
-                className="field__control"
-                type="text"
-                name="city"
-                autoComplete="off"
-                autoCapitalize="words"
-                maxLength={80}
-                value={values.city}
-                onChange={(event) => set("city", event.target.value)}
-                placeholder="Where is the space?"
-                aria-required="true"
-                aria-invalid={Boolean(errorFor("city"))}
-                aria-describedby={
-                  errorFor("city") ? "enquiry-city-error" : undefined
-                }
-              />
-              {errorFor("city") ? (
-                <p className="field__error" id="enquiry-city-error">
-                  {errorFor("city")}
-                </p>
-              ) : null}
-            </div>
+            {asked.city ? (
+              <div className="field">
+                <label className="field__label" htmlFor="enquiry-city">
+                  City or area{" "}
+                  <span className="field__required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="enquiry-city"
+                  data-field="city"
+                  className="field__control"
+                  type="text"
+                  name="city"
+                  autoComplete="off"
+                  autoCapitalize="words"
+                  maxLength={80}
+                  value={values.city}
+                  onChange={(event) => set("city", event.target.value)}
+                  placeholder="Where is the space?"
+                  aria-required="true"
+                  aria-invalid={Boolean(errorFor("city"))}
+                  aria-describedby={
+                    errorFor("city") ? "enquiry-city-error" : undefined
+                  }
+                />
+                {errorFor("city") ? (
+                  <p className="field__error" id="enquiry-city-error">
+                    {errorFor("city")}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="field">
               <label className="field__label" htmlFor="enquiry-service">
@@ -252,30 +280,37 @@ export function EnquiryModal({ open, onClose, context }: EnquiryModalProps) {
               ) : null}
             </div>
 
-            <div className="field">
-              <label className="field__label" htmlFor="enquiry-comments">
-                Comments <span className="field__optional">(optional)</span>
-              </label>
-              <textarea
-                id="enquiry-comments"
-                data-field="comments"
-                className="field__control field__control-area"
-                name="comments"
-                rows={3}
-                value={values.comments}
-                onChange={(event) => set("comments", event.target.value)}
-                placeholder="Tell us about your project"
-                aria-invalid={Boolean(errorFor("comments"))}
-              />
-              {errorFor("comments") ? (
-                <p className="field__error">{errorFor("comments")}</p>
-              ) : null}
-            </div>
+            {asked.comments ? (
+              <div className="field">
+                <label className="field__label" htmlFor="enquiry-comments">
+                  Comments <span className="field__optional">(optional)</span>
+                </label>
+                <textarea
+                  id="enquiry-comments"
+                  data-field="comments"
+                  className="field__control field__control-area"
+                  name="comments"
+                  rows={3}
+                  value={values.comments}
+                  onChange={(event) => set("comments", event.target.value)}
+                  placeholder="Tell us about your project"
+                  aria-invalid={Boolean(errorFor("comments"))}
+                />
+                {errorFor("comments") ? (
+                  <p className="field__error">{errorFor("comments")}</p>
+                ) : null}
+              </div>
+            ) : null}
 
             {mutation.isError ? (
               <p className="field__error" role="alert">
-                Something went wrong sending this. Please try again, or call us on{" "}
-                <a href={STUDIO_PHONE_HREF}>{STUDIO_PHONE}</a>.
+                Something went wrong sending this. Please try again
+                {studioPhone ? (
+                  <>
+                    , or call us on <a href={studioPhoneHref}>{studioPhone}</a>
+                  </>
+                ) : null}
+                .
               </p>
             ) : null}
 

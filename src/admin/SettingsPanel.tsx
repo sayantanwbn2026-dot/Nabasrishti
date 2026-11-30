@@ -408,6 +408,18 @@ export function SettingsPanel() {
               onChange={(v) => set("enquiry_services", v)}
               addLabel="Add option"
             />
+            <Toggle
+              label="Ask for the city or area"
+              hint="Off removes the field from the form. Name, mobile and service cannot be removed — without them there is nothing to call back about."
+              value={draft.enquiry_ask_city}
+              onChange={(v) => set("enquiry_ask_city", v)}
+            />
+            <Toggle
+              label="Ask for comments"
+              hint="Off removes the free-text box. A shorter form is usually filled in by more people."
+              value={draft.enquiry_ask_comments}
+              onChange={(v) => set("enquiry_ask_comments", v)}
+            />
             <NumberField
               label="Pop-up delay (milliseconds)"
               hint="How long after the loading screen clears the form appears. 10000 = 10 seconds. It shows once per visit, and again if the page is reloaded."

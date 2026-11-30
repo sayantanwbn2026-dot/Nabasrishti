@@ -15,10 +15,28 @@ export type Enquiry = {
 
 export type FieldErrors = Partial<Record<keyof Enquiry, string>>;
 
+/**
+ * Which of the form's removable fields are on screen.
+ *
+ * The studio can drop City or Comments from the CMS, and a field nobody
+ * can see must never be the reason a lead is refused. Name, mobile and
+ * service are not optional anywhere: without them there is nothing to
+ * call back or to talk about.
+ */
+export type AskedFields = {
+  city: boolean;
+  comments: boolean;
+};
+
+const ASK_ALL: AskedFields = { city: true, comments: true };
+
 /** Indian mobile numbers: 10 digits, first digit 6–9. */
 const MOBILE = /^[6-9]\d{9}$/;
 
-export function validateEnquiry(values: Enquiry): FieldErrors {
+export function validateEnquiry(
+  values: Enquiry,
+  asked: AskedFields = ASK_ALL,
+): FieldErrors {
   const errors: FieldErrors = {};
 
   const name = values.name.trim();
@@ -30,14 +48,16 @@ export function validateEnquiry(values: Enquiry): FieldErrors {
   else if (!MOBILE.test(mobile))
     errors.mobile = "Enter a 10-digit mobile number starting with 6–9.";
 
-  const city = values.city.trim();
-  if (!city) errors.city = "Please tell us the city or area.";
-  else if (city.length < 2) errors.city = "That looks too short.";
-  else if (city.length > 80) errors.city = "Please keep this shorter.";
+  if (asked.city) {
+    const city = values.city.trim();
+    if (!city) errors.city = "Please tell us the city or area.";
+    else if (city.length < 2) errors.city = "That looks too short.";
+    else if (city.length > 80) errors.city = "Please keep this shorter.";
+  }
 
   if (!values.service) errors.service = "Please choose a service.";
 
-  if (values.comments.length > 600)
+  if (asked.comments && values.comments.length > 600)
     errors.comments = "Please keep this under 600 characters.";
 
   return errors;

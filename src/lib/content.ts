@@ -75,6 +75,10 @@ export type SiteSettings = {
   enquiry_lede: string;
   /** The choices in the enquiry form's service list. */
   enquiry_services: string[];
+  /** Whether the form asks where the space is. Off asks on the phone. */
+  enquiry_ask_city: boolean;
+  /** Whether the form offers a free-text box for the brief. */
+  enquiry_ask_comments: boolean;
   enquiry_delay_ms: number;
   thankyou_heading: string;
   thankyou_body: string;
@@ -382,6 +386,8 @@ export const fallbackSettings: SiteSettings = {
   enquiry_heading: "Let's design your space.",
   enquiry_lede: "Share your details and we will get back to you within 24 hours.",
   enquiry_services: [...FALLBACK_SERVICES],
+  enquiry_ask_city: true,
+  enquiry_ask_comments: true,
   enquiry_delay_ms: 10000,
   thankyou_heading: "Thank you — your enquiry is with our team.",
   thankyou_body:
