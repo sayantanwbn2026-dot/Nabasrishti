@@ -23,11 +23,11 @@ Create a Google Sheet called **Nabasrishti — Website Leads**.
 You do not need to add headers. The script writes them the first time a
 lead arrives, and freezes the top row.
 
-> **Already running an older copy of this script?** A City column was
-> added to the form. Replace the script below and the new column appears
+> **Already running an older copy of this script?** City and IP address
+> columns have been added since. Replace the script below and they appear
 > on the next lead; rows written before that keep their old shape, so add
-> a City heading to the sheet by hand if you want the columns to line up
-> across the whole history.
+> those two headings to the sheet by hand if you want the columns to line
+> up across the whole history.
 
 ## 2. Add the script
 
@@ -41,7 +41,7 @@ const HEADERS = [
   'Submitted at', 'Name', 'Mobile', 'City', 'Service', 'Comments',
   'Form location', 'Page',
   'Campaign', 'Ad source', 'Medium', 'Keyword', 'Ad variant',
-  'Click ID', 'Referrer', 'Landing page'
+  'Click ID', 'Referrer', 'Landing page', 'IP address'
 ];
 
 function doPost(e) {
@@ -78,7 +78,8 @@ function doPost(e) {
       d.utm_content || '',
       d.gclid || '',
       d.referrer || '',
-      d.landing_page || ''
+      d.landing_page || '',
+      d.ip || ''
     ]);
 
     return ContentService
@@ -181,6 +182,7 @@ The row should carry `test` under Campaign and `TEST123` under Click ID.
 | Keyword / Ad variant | `utm_term` and `utm_content` |
 | Click ID | `gclid`, which ties the row to a click in Google Ads |
 | Referrer / Landing page | Where they came from, and the first page of the visit |
+| IP address | The address the enquiry was sent from, read by the website's own server |
 
 Campaign columns are blank for anyone who did not arrive from a tagged
 link — direct visitors, or an untagged social post. Tag your ad URLs with
@@ -227,6 +229,27 @@ Deploy it exactly as in step 3. Everything else is the same.
 The only practical difference: a standalone script is not attached to the
 sheet, so copying or duplicating the sheet later leaves the script behind
 pointing at the original.
+
+---
+
+## About the IP address column
+
+The address is read by `ip.php`, a small file served from the website's
+own domain. It has to be: a browser cannot read its own public address,
+and Apps Script is never told the address of whoever called it.
+
+Two things worth knowing before anyone leans on this column.
+
+It is **evidence, not proof**. The browser relays the value, so somebody
+determined could send a different one. It is good for spotting that six
+enquiries came from the same place in an hour; it is not something to
+accuse anyone with.
+
+It is **personal data**. An IP address identifies a person under both the
+GDPR and India's DPDP Act, so a privacy policy on the site should say
+that it is collected, what it is used for and how long it is kept. If
+nobody is going to use the column, the honest thing is to not collect it
+— deleting the `ip` line from the script is enough.
 
 ---
 

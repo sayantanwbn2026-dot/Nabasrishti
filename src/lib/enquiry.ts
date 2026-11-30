@@ -55,8 +55,39 @@ export function validateEnquiry(values: Enquiry): FieldErrors {
  * docs/google-sheets-setup.md. A lead is only ever rejected when neither
  * destination can take it; losing the sheet alone is logged, not surfaced.
  */
+/**
+ * Where the enquiry came from, as the server saw it.
+ *
+ * A browser cannot read its own public address, and Apps Script is not
+ * told the caller's, so this asks the one server the visitor is already
+ * talking to. It is best effort on purpose: the lead matters and the
+ * address does not, so a slow or missing answer costs an empty column
+ * rather than an enquiry.
+ *
+ * Worth knowing when reading the sheet: the browser relays this value,
+ * so it is evidence rather than proof. Making it tamper-proof would mean
+ * routing every lead through the server, which puts a new thing between
+ * the visitor and the thank-you page for a column nobody acts on alone.
+ */
+async function lookUpIp(): Promise<string> {
+  try {
+    const response = await fetch("/ip.php", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!response.ok) return "";
+    const data = (await response.json()) as { ip?: string };
+    return typeof data.ip === "string" ? data.ip : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function submitEnquiry(values: Enquiry): Promise<void> {
   const endpoint = import.meta.env.VITE_ENQUIRY_ENDPOINT as string | undefined;
+
+  /* Only worth asking for when there is a sheet to put it in. */
+  const ip = endpoint ? await lookUpIp() : "";
 
   const payload = {
     name: values.name.trim(),
@@ -68,6 +99,8 @@ export async function submitEnquiry(values: Enquiry): Promise<void> {
     source: values.context ?? "Timed pop-up",
     page: typeof window === "undefined" ? "" : window.location.pathname,
     submittedAt: new Date().toISOString(),
+    // Read by the site's own server; empty when it could not be reached.
+    ip,
     /* Which advert paid for it. Read when the visitor first landed, since
        the query string is gone by the time they reach the form. */
     ...getAttribution(),
