@@ -5,13 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#050505" />
 
-    <!-- Google Tag Manager (container GTM-NDVQ5QL4), requested by the
-         marketing team. It sits here, as high in the head as it can, so
-         the container is loading while the rest of the page parses.
+    <!-- Google Tag Manager, requested by the marketing team. Two
+         containers load: GTM-NDVQ5QL4 and GTM-GJJM6TMM. This sits as high
+         in the head as it can, so both are loading while the rest of the
+         page parses.
 
          Everything else — Google Analytics, Ads conversions, any pixel —
-         is configured inside the container rather than added to this
-         file, which is the point of using a tag manager at all.
+         is configured inside a container rather than added to this file,
+         which is the point of using a tag manager at all.
+
+         Two containers means anything present in both fires twice, so a
+         GA4 or Ads tag belongs in one of them, not in each.
+
+         gtm.start is pushed once rather than per container: both read the
+         same event, and a second copy would only add a duplicate to the
+         data layer.
 
          The browser is told early where the tag server is, so the DNS
          lookup and the connection are not waiting on the script. -->
@@ -20,16 +28,21 @@
       window.dataLayer = window.dataLayer || [];
     </script>
     <script>
-      (function (w, d, s, l, i) {
+      (function (w, d, s, l, ids) {
         w[l] = w[l] || [];
         w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
         var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
           dl = l != 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, 'script', 'dataLayer', 'GTM-NDVQ5QL4');
+        for (var n = 0; n < ids.length; n++) {
+          var j = d.createElement(s);
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + ids[n] + dl;
+          f.parentNode.insertBefore(j, f);
+        }
+      })(window, document, 'script', 'dataLayer', [
+        'GTM-NDVQ5QL4',
+        'GTM-GJJM6TMM',
+      ]);
     </script>
     <!-- End Google Tag Manager -->
 
@@ -102,11 +115,19 @@
   </head>
   <body>
     <!-- Google Tag Manager, for a visitor with JavaScript turned off.
-         It has to be the first thing in the body, and it is an iframe
-         rather than a script for exactly that reason. -->
+         These have to be the first thing in the body, and they are
+         iframes rather than scripts for exactly that reason. One per
+         container. -->
     <noscript
       ><iframe
         src="https://www.googletagmanager.com/ns.html?id=GTM-NDVQ5QL4"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+        title="Google Tag Manager"
+      ></iframe
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-GJJM6TMM"
         height="0"
         width="0"
         style="display: none; visibility: hidden"
