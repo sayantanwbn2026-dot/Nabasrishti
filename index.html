@@ -6,16 +6,17 @@
     <meta name="theme-color" content="#050505" />
 
     <!-- Google Tag Manager, requested by the marketing team. Two
-         containers load: GTM-NDVQ5QL4 and GTM-GJJM6TMM. This sits as high
-         in the head as it can, so both are loading while the rest of the
-         page parses.
+         containers load: GTM-NDVQ5QL4, GTM-GJJM6TMM and GTM-P84L66J6.
+         This sits as high in the head as it can, so all of them are
+         loading while the rest of the page parses.
 
          Everything else — Google Analytics, Ads conversions, any pixel —
          is configured inside a container rather than added to this file,
          which is the point of using a tag manager at all.
 
-         Two containers means anything present in both fires twice, so a
-         GA4 or Ads tag belongs in one of them, not in each.
+         Every container is another copy of every tag it holds, so a tag
+         present in two of them fires twice. A GA4 or Ads tag belongs in
+         exactly one container, never in several.
 
          gtm.start is pushed once rather than per container: both read the
          same event, and a second copy would only add a duplicate to the
@@ -42,6 +43,7 @@
       })(window, document, 'script', 'dataLayer', [
         'GTM-NDVQ5QL4',
         'GTM-GJJM6TMM',
+        'GTM-P84L66J6',
       ]);
     </script>
     <!-- End Google Tag Manager -->
@@ -128,6 +130,13 @@
       ></iframe
       ><iframe
         src="https://www.googletagmanager.com/ns.html?id=GTM-GJJM6TMM"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+        title="Google Tag Manager"
+      ></iframe
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-P84L66J6"
         height="0"
         width="0"
         style="display: none; visibility: hidden"
